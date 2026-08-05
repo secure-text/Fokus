@@ -1,0 +1,868 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fokus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a0a0a;
+    --fg:#fafaf8;
+    --line-soft:#2c2b28;
+    --gray:#726f68;
+    --gray-light:#b5b2aa;
+  }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{height:100%;}
+
+  body{
+    background:var(--bg);
+    color:var(--fg);
+    font-family:'Inter', sans-serif;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  .screen{
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    padding:40px 24px;
+    position:relative;
+  }
+
+  /* ---------- Login ---------- */
+  .logo{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:34px;
+    letter-spacing:-0.02em;
+    margin-bottom:48px;
+  }
+
+  #auth-form{
+    width:100%;
+    max-width:300px;
+    display:flex;
+    flex-direction:column;
+    gap:18px;
+  }
+
+  #auth-form input{
+    background:transparent;
+    border:none;
+    border-bottom:2px solid var(--fg);
+    color:var(--fg);
+    font-family:'Inter', sans-serif;
+    font-size:16px;
+    padding:10px 2px;
+    outline:none;
+  }
+  #auth-form input::placeholder{ color:var(--gray-light); }
+
+  #auth-submit{
+    margin-top:10px;
+    background:var(--fg);
+    color:var(--bg);
+    border:2px solid var(--fg);
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:14px;
+    letter-spacing:0.02em;
+    padding:12px 0;
+    cursor:pointer;
+    transition:background .15s, color .15s;
+  }
+  #auth-submit:hover{ background:var(--bg); color:var(--fg); }
+  #auth-submit:disabled{ opacity:0.5; cursor:default; }
+
+  .link-btn{
+    margin-top:22px;
+    background:none;
+    border:none;
+    color:var(--gray-light);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    letter-spacing:0.03em;
+    text-decoration:underline;
+    text-underline-offset:3px;
+    cursor:pointer;
+  }
+  .link-btn:hover{ color:var(--fg); }
+
+  .error{
+    margin-top:18px;
+    color:var(--fg);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    text-align:center;
+    max-width:300px;
+    min-height:14px;
+    line-height:1.5;
+  }
+
+  /* ---------- Home (nav words) ---------- */
+  #logout-btn{
+    position:absolute;
+    top:28px; right:28px;
+    background:none;
+    border:none;
+    color:var(--gray-light);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    cursor:pointer;
+  }
+  #logout-btn:hover{ color:var(--fg); }
+
+  .nav-words{
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    gap:6px;
+  }
+
+  .nav-word{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:clamp(40px, 11vw, 68px);
+    letter-spacing:-0.02em;
+    line-height:1.05;
+    cursor:pointer;
+    position:relative;
+    padding:2px 4px;
+    transition:opacity .15s ease;
+  }
+  .nav-word::after{
+    content:"";
+    position:absolute;
+    left:4px; right:4px; bottom:2px;
+    height:3px;
+    background:var(--fg);
+    transform:scaleX(0);
+    transform-origin:left;
+    transition:transform .25s ease;
+  }
+  .nav-word:hover{ opacity:0.8; }
+  .nav-word:hover::after{ transform:scaleX(1); }
+
+  /* ---------- App screens (todos / habits) ---------- */
+  .app-screen{
+    align-items:stretch;
+    justify-content:flex-start;
+    padding-top:36px;
+  }
+
+  .app-inner{
+    width:100%;
+    max-width:480px;
+    margin:0 auto;
+  }
+
+  .back-btn{
+    background:none;
+    border:none;
+    color:var(--gray-light);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.04em;
+    cursor:pointer;
+    margin-bottom:32px;
+  }
+  .back-btn:hover{ color:var(--fg); }
+
+  .screen-title{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:700;
+    font-size:26px;
+    letter-spacing:-0.02em;
+    margin-bottom:24px;
+  }
+
+  /* ---------- Input row ---------- */
+  .input-row{ display:flex; gap:10px; margin-bottom:32px; }
+  .input-row input[type="text"]{
+    flex:1;
+    border:none;
+    border-bottom:2px solid var(--fg);
+    background:transparent;
+    font-family:'Inter', sans-serif;
+    font-size:16px;
+    padding:10px 2px;
+    color:var(--fg);
+    outline:none;
+  }
+  .input-row input[type="text"]::placeholder{ color:var(--gray-light); }
+
+  .add-btn{
+    width:42px; height:42px;
+    border:2px solid var(--fg);
+    background:var(--fg);
+    color:var(--bg);
+    font-size:20px;
+    line-height:1;
+    cursor:pointer;
+    flex-shrink:0;
+    transition:background .15s, color .15s;
+  }
+  .add-btn:hover{ background:transparent; color:var(--fg); }
+  .add-btn:active{ transform:translateY(1px); }
+
+  /* ---------- Section label ---------- */
+  .section-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.1em;
+    color:var(--gray-light);
+    margin-bottom:14px;
+    display:flex;
+    justify-content:space-between;
+  }
+
+  /* ---------- Todo list ---------- */
+  .list{ list-style:none; }
+
+  .todo-item{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    padding:14px 0;
+    border-bottom:1px solid var(--line-soft);
+  }
+
+  .checkbox{
+    width:22px; height:22px;
+    border:2px solid var(--fg);
+    border-radius:50%;
+    flex-shrink:0;
+    cursor:pointer;
+    position:relative;
+    background:transparent;
+  }
+  .checkbox svg{ position:absolute; inset:0; width:100%; height:100%; }
+  .checkbox svg path{
+    fill:none;
+    stroke:var(--bg);
+    stroke-width:3;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    stroke-dasharray:20;
+    stroke-dashoffset:20;
+    transition:stroke-dashoffset .3s ease;
+  }
+  .checkbox.checked{ background:var(--fg); }
+  .checkbox.checked svg path{ stroke-dashoffset:0; }
+
+  .todo-text{
+    flex:1;
+    font-size:15px;
+    color:var(--fg);
+    word-break:break-word;
+    transition:color .2s;
+  }
+  .todo-item.done .todo-text{
+    color:var(--gray-light);
+    text-decoration:line-through;
+    text-decoration-color:var(--gray-light);
+  }
+
+  .del-btn{
+    background:none; border:none;
+    color:var(--gray-light);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:16px;
+    cursor:pointer;
+    opacity:0;
+    transition:opacity .15s, color .15s;
+    padding:4px;
+  }
+  .todo-item:hover .del-btn{ opacity:1; }
+  .del-btn:hover{ color:var(--fg); }
+
+  /* ---------- Empty state ---------- */
+  .empty{
+    padding:40px 0;
+    text-align:center;
+    color:var(--gray-light);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.04em;
+    border:1px dashed var(--line-soft);
+  }
+
+  /* ---------- Habits ---------- */
+  .habit-card{
+    border:1px solid var(--line-soft);
+    padding:16px 16px 14px;
+    margin-bottom:12px;
+  }
+  .habit-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:12px;
+  }
+  .habit-name{
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:16px;
+  }
+  .habit-streak{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--gray-light);
+    display:flex;
+    align-items:center;
+    gap:5px;
+  }
+
+  .week-track{ display:flex; gap:6px; }
+  .day-cell{ display:flex; flex-direction:column; align-items:center; gap:5px; }
+  .day-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9px;
+    color:var(--gray-light);
+    text-transform:uppercase;
+  }
+  .day-box{
+    width:26px; height:26px;
+    border:2px solid var(--fg);
+    cursor:pointer;
+    background:transparent;
+    transition:background .15s;
+  }
+  .day-box.filled{ background:var(--fg); }
+  .day-box.today{ box-shadow:0 0 0 2px var(--bg), 0 0 0 3.5px var(--fg); }
+  .day-box.future{ border-color:var(--line-soft); cursor:not-allowed; }
+
+  .habit-del{
+    background:none; border:none;
+    color:var(--gray-light);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:14px;
+    cursor:pointer;
+  }
+  .habit-del:hover{ color:var(--fg); }
+
+  /* ---------- Frequency toggle ---------- */
+  .freq-toggle{
+    display:flex;
+    width:fit-content;
+    border:2px solid var(--fg);
+    margin-bottom:28px;
+  }
+  .freq-btn{
+    background:transparent; border:none;
+    color:var(--fg);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; letter-spacing:0.05em; text-transform:uppercase;
+    padding:8px 14px;
+    cursor:pointer;
+    transition:background .15s, color .15s;
+  }
+  .freq-btn + .freq-btn{ border-left:2px solid var(--fg); }
+  .freq-btn.active{ background:var(--fg); color:var(--bg); }
+
+  /* ---------- Monthly habit grid ---------- */
+  .month-nav{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:12px;
+  }
+  .month-nav-btn{
+    background:none; border:2px solid var(--fg); color:var(--fg);
+    width:26px; height:26px;
+    font-family:'IBM Plex Mono', monospace; font-size:12px;
+    cursor:pointer;
+    transition:background .15s, color .15s;
+  }
+  .month-nav-btn:hover{ background:var(--fg); color:var(--bg); }
+  .month-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px; text-transform:uppercase; letter-spacing:0.06em;
+    color:var(--gray-light);
+  }
+  .month-grid{
+    display:grid;
+    grid-template-columns:repeat(7, 1fr);
+    gap:5px;
+  }
+  .month-weekday{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:9px; text-transform:uppercase;
+    color:var(--gray-light);
+    text-align:center;
+    padding-bottom:3px;
+  }
+  .month-box{
+    aspect-ratio:1;
+    border:2px solid var(--fg);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    color:var(--gray-light);
+    cursor:pointer;
+    background:transparent;
+    transition:background .15s, color .15s;
+    user-select:none;
+  }
+  .month-box.filled{ background:var(--fg); color:var(--bg); }
+  .month-box.today{ box-shadow:0 0 0 2px var(--bg), 0 0 0 3.5px var(--fg); }
+  .month-box.future{ border-color:var(--line-soft); color:var(--line-soft); cursor:not-allowed; }
+  .month-box.empty-slot{ border-color:transparent; cursor:default; }
+
+  @media (max-width:400px){
+    .day-box{ width:22px; height:22px; }
+    .month-box{ font-size:9px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="screen" id="login-screen">
+  <h1 class="logo">Fokus</h1>
+  <form id="auth-form">
+    <input type="email" id="email-input" placeholder="E-Mail" required autocomplete="email">
+    <input type="password" id="password-input" placeholder="Passwort" required autocomplete="current-password">
+    <button type="submit" id="auth-submit">Anmelden</button>
+  </form>
+  <button class="link-btn" id="auth-toggle">Noch kein Konto? Registrieren</button>
+  <p class="error" id="auth-error"></p>
+</div>
+
+<!-- HOME (Wortauswahl) -->
+<div class="screen" id="home-screen" style="display:none;">
+  <button id="logout-btn">Abmelden</button>
+  <div class="nav-words">
+    <div class="nav-word" data-target="todos">To-Dos</div>
+    <div class="nav-word" data-target="habits">Habits</div>
+  </div>
+</div>
+
+<!-- TODOS -->
+<div class="screen app-screen" id="todos-screen" style="display:none;">
+  <div class="app-inner">
+    <button class="back-btn" data-back>← Fokus</button>
+    <h2 class="screen-title">To-Dos</h2>
+    <div class="input-row">
+      <input type="text" id="todo-input" placeholder="Neue Aufgabe…" maxlength="140">
+      <button class="add-btn" id="todo-add">+</button>
+    </div>
+    <div class="section-label">
+      <span>Aufgaben</span>
+      <span id="todo-count">0</span>
+    </div>
+    <ul class="list" id="todo-list"></ul>
+  </div>
+</div>
+
+<!-- HABITS -->
+<div class="screen app-screen" id="habits-screen" style="display:none;">
+  <div class="app-inner">
+    <button class="back-btn" data-back>← Fokus</button>
+    <h2 class="screen-title">Habits</h2>
+    <div class="input-row">
+      <input type="text" id="habit-input" placeholder="Neues Habit…" maxlength="60">
+      <button class="add-btn" id="habit-add">+</button>
+    </div>
+    <div class="freq-toggle" id="freq-toggle">
+      <button type="button" class="freq-btn active" data-freq="weekly">Wöchentlich</button>
+      <button type="button" class="freq-btn" data-freq="monthly">Monatlich</button>
+    </div>
+    <div class="section-label">
+      <span>Übersicht</span>
+      <span id="habit-count">0</span>
+    </div>
+    <div id="habit-list"></div>
+  </div>
+</div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-app.js";
+  import {
+    getFirestore, collection, doc, addDoc, updateDoc, deleteDoc,
+    onSnapshot, query, orderBy, serverTimestamp
+  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
+  import {
+    getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+    signOut, onAuthStateChanged
+  } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyBc9K90rat4l3F8JNXSHjymcl4T79pZBB4",
+    authDomain: "fokus-29931.firebaseapp.com",
+    databaseURL: "https://fokus-29931-default-rtdb.firebaseio.com",
+    projectId: "fokus-29931",
+    storageBucket: "fokus-29931.firebasestorage.app",
+    messagingSenderId: "800395296658",
+    appId: "1:800395296658:web:feb8e3e8f3aa2330508b4b"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+  const auth = getAuth(app);
+  let uid = null;
+  let unsubTodos = null, unsubHabits = null;
+
+  // ---------- Screens ----------
+  const screens = {
+    login: document.getElementById('login-screen'),
+    home: document.getElementById('home-screen'),
+    todos: document.getElementById('todos-screen'),
+    habits: document.getElementById('habits-screen'),
+  };
+  function showScreen(name){
+    Object.values(screens).forEach(s => s.style.display = 'none');
+    screens[name].style.display = 'flex';
+  }
+
+  document.querySelectorAll('.nav-word').forEach(word => {
+    word.addEventListener('click', () => showScreen(word.dataset.target));
+  });
+  document.querySelectorAll('[data-back]').forEach(btn => {
+    btn.addEventListener('click', () => showScreen('home'));
+  });
+
+  // ---------- Auth ----------
+  const authForm = document.getElementById('auth-form');
+  const emailInput = document.getElementById('email-input');
+  const passwordInput = document.getElementById('password-input');
+  const authSubmit = document.getElementById('auth-submit');
+  const authToggle = document.getElementById('auth-toggle');
+  const authError = document.getElementById('auth-error');
+  let mode = 'login';
+
+  authToggle.addEventListener('click', () => {
+    mode = mode === 'login' ? 'register' : 'login';
+    authSubmit.textContent = mode === 'login' ? 'Anmelden' : 'Konto erstellen';
+    authToggle.textContent = mode === 'login' ? 'Noch kein Konto? Registrieren' : 'Schon ein Konto? Anmelden';
+    authError.textContent = '';
+  });
+
+  function translateAuthError(err){
+    const code = err && err.code ? err.code : '';
+    if(code === 'auth/unauthorized-domain'){
+      return 'Diese Seite läuft gerade von einer Datei aus (file://) — Firebase-Login funktioniert so nicht. Bitte die Datei über einen lokalen Server oder Firebase Hosting öffnen (siehe Hinweis im Chat).';
+    }
+    if(code === 'auth/email-already-in-use') return 'Diese E-Mail ist schon registriert. Stattdessen anmelden.';
+    if(code === 'auth/invalid-email') return 'Ungültige E-Mail-Adresse.';
+    if(code === 'auth/weak-password') return 'Passwort muss mindestens 6 Zeichen haben.';
+    if(code === 'auth/invalid-credential' || code === 'auth/wrong-password' || code === 'auth/user-not-found'){
+      return 'E-Mail oder Passwort ist falsch.';
+    }
+    return 'Fehler: ' + (err && err.message ? err.message : 'unbekannt.');
+  }
+
+  authForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    authError.textContent = '';
+    authSubmit.disabled = true;
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    try{
+      if(mode === 'login'){
+        await signInWithEmailAndPassword(auth, email, password);
+      }else{
+        await createUserWithEmailAndPassword(auth, email, password);
+      }
+    }catch(err){
+      authError.textContent = translateAuthError(err);
+    }finally{
+      authSubmit.disabled = false;
+    }
+  });
+
+  document.getElementById('logout-btn').addEventListener('click', () => {
+    if(unsubTodos) unsubTodos();
+    if(unsubHabits) unsubHabits();
+    signOut(auth);
+  });
+
+  onAuthStateChanged(auth, (user) => {
+    if(user){
+      uid = user.uid;
+      passwordInput.value = '';
+      showScreen('home');
+      attachFirestoreListeners();
+    }else{
+      uid = null;
+      showScreen('login');
+    }
+  });
+
+  function attachFirestoreListeners(){
+    const todosRef = query(collection(db, 'users', uid, 'todos'), orderBy('createdAt', 'desc'));
+    unsubTodos = onSnapshot(todosRef, (snap) => {
+      const items = [];
+      snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+      renderTodos(items);
+    });
+
+    const habitsRef = query(collection(db, 'users', uid, 'habits'), orderBy('createdAt', 'asc'));
+    unsubHabits = onSnapshot(habitsRef, (snap) => {
+      const items = [];
+      snap.forEach(d => items.push({ id: d.id, ...d.data() }));
+      renderHabits(items);
+    });
+  }
+
+  // ---------- TODOS ----------
+  const todoInput = document.getElementById('todo-input');
+  const todoList = document.getElementById('todo-list');
+  const todoCount = document.getElementById('todo-count');
+
+  async function addTodo(){
+    const text = todoInput.value.trim();
+    if(!text || !uid) return;
+    todoInput.value = '';
+    await addDoc(collection(db, 'users', uid, 'todos'), {
+      text, done: false, createdAt: serverTimestamp()
+    });
+  }
+
+  async function toggleTodo(item){
+    await updateDoc(doc(db, 'users', uid, 'todos', item.id), { done: !item.done });
+  }
+
+  async function deleteTodo(item){
+    await deleteDoc(doc(db, 'users', uid, 'todos', item.id));
+  }
+
+  document.getElementById('todo-add').addEventListener('click', addTodo);
+  todoInput.addEventListener('keydown', e => { if(e.key === 'Enter') addTodo(); });
+
+  const checkSvg = `<svg viewBox="0 0 22 22"><path d="M5 11.5 L9.5 16 L17 6.5" /></svg>`;
+
+  function renderTodos(items){
+    todoList.innerHTML = '';
+    const openCount = items.filter(i => !i.done).length;
+    todoCount.textContent = `${openCount} offen · ${items.length} gesamt`;
+
+    if(items.length === 0){
+      todoList.innerHTML = `<div class="empty">Noch keine Aufgaben. Leg los ↑</div>`;
+      return;
+    }
+
+    items.forEach(item => {
+      const li = document.createElement('li');
+      li.className = 'todo-item' + (item.done ? ' done' : '');
+      li.innerHTML = `
+        <div class="checkbox ${item.done ? 'checked' : ''}">${checkSvg}</div>
+        <span class="todo-text"></span>
+        <button class="del-btn">✕</button>
+      `;
+      li.querySelector('.todo-text').textContent = item.text;
+      li.querySelector('.checkbox').addEventListener('click', () => toggleTodo(item));
+      li.querySelector('.del-btn').addEventListener('click', () => deleteTodo(item));
+      todoList.appendChild(li);
+    });
+  }
+
+  // ---------- HABITS ----------
+  const habitInput = document.getElementById('habit-input');
+  const habitList = document.getElementById('habit-list');
+  const habitCount = document.getElementById('habit-count');
+
+  const dayLabels = ['Mo','Di','Mi','Do','Fr','Sa','So'];
+  const monthNames = ['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+
+  // Datum immer als LOKALES Kalenderdatum formatieren (nicht UTC!).
+  // toISOString() rechnet in UTC um — das führte dazu, dass ein Klick kurz nach
+  // Mitternacht (lokale Zeit) unter dem Vortag gespeichert wurde und am Folgetag
+  // als "nicht erledigt" erschien. Diese Funktion behebt das.
+  function localDateStr(d){
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  }
+
+  function getWeekDates(){
+    const now = new Date();
+    const day = (now.getDay() + 6) % 7;
+    const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - day);
+    const dates = [];
+    for(let i = 0; i < 7; i++){
+      const d = new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + i);
+      dates.push(localDateStr(d));
+    }
+    return dates;
+  }
+
+  function getMonthMeta(year, month){
+    const first = new Date(year, month, 1);
+    const startWeekday = (first.getDay() + 6) % 7; // 0 = Montag
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+    return { startWeekday, daysInMonth };
+  }
+
+  // merkt sich pro Habit, welcher Monat in der Monatsansicht gerade angezeigt wird
+  const habitViewMonth = new Map();
+  let lastHabitItems = [];
+
+  let selectedFreq = 'weekly';
+  document.querySelectorAll('.freq-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      selectedFreq = btn.dataset.freq;
+      document.querySelectorAll('.freq-btn').forEach(b => b.classList.toggle('active', b === btn));
+    });
+  });
+
+  async function addHabit(){
+    const name = habitInput.value.trim();
+    if(!name || !uid) return;
+    habitInput.value = '';
+    await addDoc(collection(db, 'users', uid, 'habits'), {
+      name, completions: [], frequency: selectedFreq, createdAt: serverTimestamp()
+    });
+  }
+
+  async function toggleHabitDay(habit, dateStr){
+    const has = (habit.completions || []).includes(dateStr);
+    const updated = has
+      ? habit.completions.filter(d => d !== dateStr)
+      : [...(habit.completions || []), dateStr];
+    await updateDoc(doc(db, 'users', uid, 'habits', habit.id), { completions: updated });
+  }
+
+  async function deleteHabit(habit){
+    await deleteDoc(doc(db, 'users', uid, 'habits', habit.id));
+  }
+
+  function calcStreak(completions){
+    let streak = 0;
+    let d = new Date();
+    while(true){
+      const str = localDateStr(d);
+      if(completions.includes(str)){
+        streak++;
+        d.setDate(d.getDate() - 1);
+      }else{
+        break;
+      }
+    }
+    return streak;
+  }
+
+  function renderHabits(items){
+    lastHabitItems = items;
+    habitList.innerHTML = '';
+    habitCount.textContent = `${items.length} aktiv`;
+
+    if(items.length === 0){
+      habitList.innerHTML = `<div class="empty">Noch keine Habits. Leg los ↑</div>`;
+      return;
+    }
+
+    const weekDates = getWeekDates();
+    const today = todayStr();
+
+    items.forEach(habit => {
+      const completions = habit.completions || [];
+      const streak = calcStreak(completions);
+      const freq = habit.frequency || 'weekly';
+
+      const card = document.createElement('div');
+      card.className = 'habit-card';
+
+      let trackHtml = '';
+      let navHtml = '';
+
+      if(freq === 'weekly'){
+        let track = '';
+        weekDates.forEach((dateStr, i) => {
+          const filled = completions.includes(dateStr);
+          const isToday = dateStr === today;
+          const isFuture = dateStr > today;
+          track += `
+            <div class="day-cell">
+              <span class="day-label">${dayLabels[i]}</span>
+              <div class="day-box ${filled ? 'filled' : ''} ${isToday ? 'today' : ''} ${isFuture ? 'future' : ''}"
+                   data-date="${dateStr}"></div>
+            </div>`;
+        });
+        trackHtml = `<div class="week-track">${track}</div>`;
+      }else{
+        if(!habitViewMonth.has(habit.id)){
+          const now = new Date();
+          habitViewMonth.set(habit.id, { year: now.getFullYear(), month: now.getMonth() });
+        }
+        const { year, month } = habitViewMonth.get(habit.id);
+        const { startWeekday, daysInMonth } = getMonthMeta(year, month);
+
+        navHtml = `
+          <div class="month-nav">
+            <button class="month-nav-btn" data-nav="prev" type="button">←</button>
+            <span class="month-label">${monthNames[month]} ${year}</span>
+            <button class="month-nav-btn" data-nav="next" type="button">→</button>
+          </div>`;
+
+        let cells = '';
+        dayLabels.forEach(l => cells += `<div class="month-weekday">${l}</div>`);
+        for(let i = 0; i < startWeekday; i++){
+          cells += `<div class="month-box empty-slot"></div>`;
+        }
+        for(let day = 1; day <= daysInMonth; day++){
+          const d = new Date(year, month, day);
+          const dateStr = localDateStr(d);
+          const filled = completions.includes(dateStr);
+          const isToday = dateStr === today;
+          const isFuture = dateStr > today;
+          cells += `<div class="month-box ${filled ? 'filled' : ''} ${isToday ? 'today' : ''} ${isFuture ? 'future' : ''}"
+                       data-date="${dateStr}" title="${dateStr}">${day}</div>`;
+        }
+        trackHtml = `<div class="month-grid">${cells}</div>`;
+      }
+
+      card.innerHTML = `
+        <div class="habit-top">
+          <span class="habit-name"></span>
+          <div style="display:flex; align-items:center; gap:14px;">
+            <span class="habit-streak">${streak} Tage</span>
+            <button class="habit-del">✕</button>
+          </div>
+        </div>
+        ${navHtml}
+        <div class="habit-row">${trackHtml}</div>
+      `;
+      card.querySelector('.habit-name').textContent = habit.name;
+      card.querySelector('.habit-del').addEventListener('click', () => deleteHabit(habit));
+
+      card.querySelectorAll('.month-nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          let { year, month } = habitViewMonth.get(habit.id);
+          if(btn.dataset.nav === 'prev'){ month--; if(month < 0){ month = 11; year--; } }
+          else { month++; if(month > 11){ month = 0; year++; } }
+          habitViewMonth.set(habit.id, { year, month });
+          renderHabits(lastHabitItems);
+        });
+      });
+
+      card.querySelectorAll('[data-date]').forEach(box => {
+        const dateStr = box.dataset.date;
+        if(dateStr <= today){
+          box.addEventListener('click', () => toggleHabitDay(habit, dateStr));
+        }
+      });
+
+      habitList.appendChild(card);
+    });
+  }
+
+  const todayStr = () => localDateStr(new Date());
+
+  document.getElementById('habit-add').addEventListener('click', addHabit);
+  habitInput.addEventListener('keydown', e => { if(e.key === 'Enter') addHabit(); });
+</script>
+
+</body>
+</html>
